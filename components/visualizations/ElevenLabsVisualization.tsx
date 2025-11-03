@@ -38,12 +38,14 @@ export const ElevenLabsVisualization: React.FC = () => {
             const accent1 = resolveColor('--theme-accent1', '#8b5cf6');
 
             const gradient = ctx.createLinearGradient(0, 0, width, 0);
+            let gradientOk = true;
             try {
                 gradient.addColorStop(0, accent2);
                 gradient.addColorStop(0.5, '#ec4899');
                 gradient.addColorStop(1, accent1);
             } catch (err) {
                 // If addColorStop fails for any reason, fallback to a simple solid stroke
+                gradientOk = false;
                 ctx.strokeStyle = '#ec4899';
             }
 
@@ -53,8 +55,8 @@ export const ElevenLabsVisualization: React.FC = () => {
             for (let j = 1; j <= 5; j++) {
                 ctx.beginPath();
                 ctx.lineWidth = j === 1 ? 2.5 : 1.5;
-                // If gradient was set successfully above, use it; otherwise strokeStyle already set
-                if (ctx.strokeStyle !== '#ec4899') ctx.strokeStyle = gradient as unknown as string;
+                // Use gradient when available, otherwise keep fallback color
+                if (gradientOk) ctx.strokeStyle = gradient as unknown as CanvasGradient;
                 ctx.globalAlpha = j === 1 ? 1 : 0.3;
 
                 for (let i = 0; i < width; i++) {
